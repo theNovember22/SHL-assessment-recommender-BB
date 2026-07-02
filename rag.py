@@ -1,10 +1,10 @@
-import csv
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
 
 
-CATALOG_PATH = Path(__file__).with_name("shl_assessments.csv")
+CATALOG_PATH = Path(__file__).with_name("data").joinpath("shl_product_catalog.json")
 
 ROLE_EXPANSIONS = {
     "developer": ["developer", "programming", "coding", "software", "java", "python"],
@@ -43,37 +43,72 @@ def _is_job_solution(name):
     )
 
 
+def _normalize_test_type(item):
+    keys = item.get("keys", [])
+    if isinstance(keys, list):
+        return ", ".join(key.strip() for key in keys if key and key.strip())
+    return str(keys or "").strip()
+
+
+def _normalize_job_levels(item):
+    job_levels = item.get("job_levels", [])
+    if isinstance(job_levels, list):
+        return ", ".join(level.strip() for level in job_levels if level and level.strip())
+    return str(job_levels or "").strip()
+
+
 @lru_cache(maxsize=1)
 def _load_catalog():
     rows = []
     seen = set()
 
-    with CATALOG_PATH.open(newline="", encoding="utf-8") as file:
-        for row in csv.DictReader(file):
-            name = row.get("name", "").strip()
-            url = row.get("url", "").strip()
+    with CATALOG_PATH.open(encoding="utf-8") as file:
+        catalog = json.load(file)
 
-            if not name or not url or name in seen or _is_job_solution(name):
-                continue
+    for item in catalog:
+        name = str(item.get("name", "")).strip()
+        url = str(item.get("link", "")).strip()
 
-            seen.add(name)
+        if not name or not url or name in seen or _is_job_solution(name):
+            continue
 
-            content = " ".join([
+        seen.add(name)
+
+        test_type = _normalize_test_type(item)
+        duration = str(item.get("duration", "")).strip()
+        remote_testing = str(item.get("remote", "")).strip()
+        adaptive_irt = str(item.get("adaptive", "")).strip()
+        description = str(item.get("description", "")).strip()
+        job_levels = _normalize_job_levels(item)
+        languages = item.get("languages", [])
+        languages_text = ", ".join(
+            language.strip()
+            for language in languages
+            if isinstance(language, str) and language.strip()
+        )
+
+        content = " ".join(
+            part for part in [
                 name,
-                row.get("test_type", ""),
-                row.get("duration", ""),
-            ])
+                test_type,
+                duration,
+                description,
+                job_levels,
+                languages_text,
+            ]
+            if part
+        )
 
-            rows.append({
-                "name": name,
-                "url": url,
-                "duration": row.get("duration", ""),
-                "test_type": row.get("test_type", ""),
-                "remote_testing": row.get("remote_testing", ""),
-                "adaptive_irt": row.get("adaptive_irt", ""),
-                "content": content,
-                "_tokens": set(_tokens(content)),
-            })
+        rows.append({
+            "name": name,
+            "url": url,
+            "duration": duration,
+            "test_type": test_type,
+            "remote_testing": remote_testing,
+            "adaptive_irt": adaptive_irt,
+            "content": content,
+            "_tokens": set(_tokens(content)),
+        })
 
     return rows
 

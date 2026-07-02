@@ -32,11 +32,15 @@ form.addEventListener('submit', async (e) => {
         }
 
         const chatResponse = await response.json();
-        const assistantMessage = chatResponse.messages[chatResponse.messages.length - 1].content;
+        const assistantMessage = chatResponse.reply || 'Sorry, something went wrong. Please try again.';
 
         // Add assistant message to UI and history
         addMessage(assistantMessage, 'assistant');
         messageHistory.push({ role: 'assistant', content: assistantMessage });
+
+        if (Array.isArray(chatResponse.recommendations) && chatResponse.recommendations.length > 0) {
+            addRecommendations(chatResponse.recommendations);
+        }
 
     } catch (error) {
         console.error('Error during chat:', error);
@@ -50,4 +54,43 @@ function addMessage(text, sender) {
     messageElement.textContent = text;
     messagesDiv.appendChild(messageElement);
     messagesDiv.scrollTop = messagesDiv.scrollHeight; // Auto-scroll to the latest message
+}
+
+function addRecommendations(recommendations) {
+    const wrapper = document.createElement('div');
+    wrapper.classList.add('message', 'assistant');
+
+    const title = document.createElement('div');
+    title.textContent = 'Recommended assessments:';
+    wrapper.appendChild(title);
+
+    const list = document.createElement('ul');
+
+    recommendations.forEach((item) => {
+        const listItem = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = item.name;
+        listItem.appendChild(link);
+
+        const details = [];
+        if (item.test_type) details.push(item.test_type);
+        if (item.duration) details.push(item.duration);
+        if (item.remote_testing) details.push(`Remote: ${item.remote_testing}`);
+        if (item.adaptive_irt) details.push(`Adaptive: ${item.adaptive_irt}`);
+
+        if (details.length > 0) {
+            const meta = document.createElement('div');
+            meta.textContent = details.join(' | ');
+            listItem.appendChild(meta);
+        }
+
+        list.appendChild(listItem);
+    });
+
+    wrapper.appendChild(list);
+    messagesDiv.appendChild(wrapper);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "OPQ32",
+    "category": "Personality",
+    "description": "Measures workplace personality, preferences and behavioral style.",
+    "url": "https://www.shl.com/products/product-catalog/"
+  },
+  {
+    "name": "Verify Interactive",
+    "category": "Cognitive",
+    "description": "Measures numerical, verbal and inductive reasoning.",
+    "url": "https://www.shl.com/products/product-catalog/"
+  },
+  {
+    "name": "Java Assessment",
+    "category": "Technical",
+    "description": "Evaluates Java programming skills.",
+    "url": "https://www.shl.com/products/product-catalog/"
+  },
+  {
+    "name": "Python Assessment",
+    "category": "Technical",
+    "description": "Evaluates Python programming skills.",
+    "url": "https://www.shl.com/products/product-catalog/"
+  },
+  {
+    "name": "SQL Assessment",
+    "category": "Technical",
+    "description": "Evaluates SQL querying skills.",
+    "url": "https://www.shl.com/products/product-catalog/"
+  }
+]

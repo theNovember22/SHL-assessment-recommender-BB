@@ -1,15 +1,17 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from chain import generate_response
 from models import ChatRequest, ChatResponse
-from ui import HOME_HTML
 
 
 app = FastAPI(
     title="SHL Assessment Recommendation API",
     version="1.0.0",
 )
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/health")
@@ -19,9 +21,9 @@ def health():
     }
 
 
-@app.get("/", response_class=HTMLResponse)
-def home():
-    return HOME_HTML
+@app.get("/")
+async def read_index(request: Request):
+    return FileResponse('index.html', media_type='text/html')
 
 
 @app.post("/chat", response_model=ChatResponse)

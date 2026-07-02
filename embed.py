@@ -1,39 +1,53 @@
-import pandas as pd
+import json
 
 from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
-# Load CSV
-df = pd.read_csv("shl_assessments.csv")
-df = df.fillna("")
+with open("data/shl_product_catalog.json", "r", encoding="utf-8") as f:
+    catalog = json.load(f)
 
 documents = []
 
-for _, row in df.iterrows():
+for item in catalog:
 
-    content = f"""
-Assessment Name: {row['name']}
+    text = f"""
+Assessment Name: {item.get("name","")}
 
-Duration: {row['duration']}
+Description:
+{item.get("description","")}
 
-Test Type: {row['test_type']}
+Job Levels:
+{", ".join(item.get("job_levels", []))}
 
-Remote Testing: {row['remote_testing']}
+Categories:
+{", ".join(item.get("keys", []))}
 
-Adaptive IRT: {row['adaptive_irt']}
+Languages:
+{", ".join(item.get("languages", []))}
+
+Duration:
+{item.get("duration","")}
+
+Remote Testing:
+{item.get("remote","")}
+
+Adaptive:
+{item.get("adaptive","")}
 """
 
     documents.append(
         Document(
-            page_content=content,
+            page_content=text,
             metadata={
-                "name": row["name"],
-                "url": row["url"],
-                "duration": row["duration"],
-                "test_type": row["test_type"],
-                "remote_testing": row["remote_testing"],
-                "adaptive_irt": row["adaptive_irt"],
+                "name": item.get("name", ""),
+                "url": item.get("link", ""),
+                "duration": item.get("duration", ""),
+                "test_type": ", ".join(item.get("keys", [])),
+                "remote_testing": item.get("remote", ""),
+                "adaptive_irt": item.get("adaptive", ""),
+                "description": item.get("description", ""),
+                "job_levels": item.get("job_levels", []),
             },
         )
     )
@@ -51,4 +65,4 @@ db = FAISS.from_documents(
 
 db.save_local("vectorstore")
 
-print("✅ FAISS index created successfully!")
+print("✅ FAISS rebuilt successfully.")
